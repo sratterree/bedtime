@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1026">
+<title>Little Light — Bedtime Stories</title>
+<style>
+  :root{
+    --bg:#0b1026; --bg2:#141a3a; --card:#1b2148; --card2:#232b5c;
+    --ink:#eef1ff; --muted:#9aa3d4; --gold:#ffd479; --gold2:#ffb84d;
+    --accent:#8ea2ff; --line:rgba(255,255,255,.08); --good:#7ee0b8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(120% 80% at 50% -10%, #1a2150 0%, var(--bg) 55%, #070a1c 100%);
+    color:var(--ink); min-height:100vh; line-height:1.55;
+    padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px);
+  }
+  .stars{position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;}
+  .wrap{position:relative; z-index:1; max-width:640px; margin:0 auto;}
+  header{text-align:center; padding:26px 0 10px;}
+  .logo{font-size:30px;}
+  h1{font-size:24px; margin:6px 0 2px; font-weight:700; letter-spacing:.2px;}
+  .tag{color:var(--muted); font-size:14px; margin:0;}
+  .card{background:linear-gradient(180deg,var(--card),var(--bg2)); border:1px solid var(--line);
+    border-radius:20px; padding:18px; margin:14px 0; box-shadow:0 10px 40px rgba(0,0,0,.35);}
+  label{display:block; font-size:13px; color:var(--muted); margin:0 0 6px; font-weight:600;}
+  input[type=text], textarea, select{
+    width:100%; background:var(--bg); color:var(--ink); border:1px solid var(--line);
+    border-radius:12px; padding:13px 14px; font-size:16px; outline:none;}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);}
+  .row{display:flex; gap:10px;}
+  .row>div{flex:1;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;}
+  .chip{background:var(--card2); border:1px solid var(--line); color:var(--ink);
+    padding:9px 13px; border-radius:999px; font-size:14px; cursor:pointer; transition:.15s;}
+  .chip.active{background:linear-gradient(180deg,var(--gold),var(--gold2)); color:#3a2a00; border-color:var(--gold); font-weight:700;}
+  .btn{display:block; width:100%; border:none; border-radius:14px; padding:16px; font-size:17px;
+    font-weight:700; cursor:pointer; margin-top:14px;}
+  .btn-primary{background:linear-gradient(180deg,var(--gold),var(--gold2)); color:#3a2a00;}
+  .btn-primary:active{transform:translateY(1px);}
+  .btn-ghost{background:var(--card2); color:var(--ink); border:1px solid var(--line);}
+  .btn-row{display:flex; gap:10px;}
+  .btn-row .btn{margin-top:0;}
+  .hidden{display:none !important;}
+  /* Story view */
+  #story .title{font-size:26px; font-weight:800; color:var(--gold); margin:0 0 14px; text-align:center;}
+  #story .body{font-size:20px; line-height:1.75;}
+  #story .body p{margin:0 0 16px;}
+  #story .body p.reading{background:rgba(255,212,121,.13); border-radius:8px;}
+  .takeaway{margin-top:18px; padding:16px; border-radius:14px; background:rgba(126,224,184,.10);
+    border:1px solid rgba(126,224,184,.25);}
+  .takeaway .k{color:var(--good); font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.6px;}
+  .player{position:sticky; bottom:8px; margin-top:16px; background:rgba(20,26,58,.92);
+    backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:18px; padding:12px;}
+  .player .controls{display:flex; gap:10px; align-items:center;}
+  .pbtn{flex:1; background:var(--card2); border:1px solid var(--line); color:var(--ink);
+    border-radius:12px; padding:14px; font-size:16px; font-weight:700; cursor:pointer;}
+  .pbtn.main{flex:2; background:linear-gradient(180deg,var(--gold),var(--gold2)); color:#3a2a00;}
+  .speed{display:flex; align-items:center; gap:10px; margin-top:10px; color:var(--muted); font-size:13px;}
+  .speed input{flex:1;}
+  .small{font-size:12px; color:var(--muted);}
+  .note{font-size:12px; color:var(--muted); margin-top:8px;}
+  details{margin-top:10px;} summary{cursor:pointer; color:var(--accent); font-size:14px;}
+  a{color:var(--accent);}
+  .fav-list .fav{display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:12px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; background:var(--bg);}
+  .fav .ft{font-weight:600;}
+  .link{color:var(--accent); cursor:pointer; font-size:14px; background:none; border:none; padding:0;}
+  .center{text-align:center;}
+  .err{color:#ff9d9d; font-size:13px; margin-top:8px;}
+</style>
+</head>
+<body>
+<canvas class="stars" id="stars"></canvas>
+<div class="wrap">
+  <header>
+    <div class="logo">🌙✨</div>
+    <h1>Little Light</h1>
+    <p class="tag">A new bedtime story, every night.</p>
+  </header>
+
+  <!-- SETUP -->
+  <div class="card" id="setup">
+    <div class="row">
+      <div>
+        <label>Child's name</label>
+        <input type="text" id="kidName" placeholder="e.g. Leo" autocomplete="off">
+      </div>
+      <div>
+        <label>Age</label>
+        <select id="kidAge">
+          <option value="3">2–3</option>
+          <option value="5" selected>4–5</option>
+          <option value="7">6–7</option>
+          <option value="9">8+</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:14px;">
+      <label>Tonight's lesson</label>
+      <div class="chips" id="lessonChips"></div>
+    </div>
+    <div style="margin-top:14px;">
+      <label>Or type your own (e.g. "being brave at the dentist")</label>
+      <input type="text" id="customLesson" placeholder="A lesson, fear, or situation…" autocomplete="off">
+    </div>
+    <div class="row" style="margin-top:14px;">
+      <div>
+        <label>Favorite thing (optional)</label>
+        <input type="text" id="kidLikes" placeholder="dinosaurs, space, soccer…" autocomplete="off">
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="goBtn">✨ Make tonight's story</button>
+    <div class="err hidden" id="setupErr"></div>
+
+    <details>
+      <summary>Better stories with AI (optional)</summary>
+      <p class="note">Leave this blank and stories are generated instantly on your phone for free.
+      Paste an OpenAI API key to get richer, more varied stories (costs about a penny each). The key is
+      saved only on this device and sent only to OpenAI.</p>
+      <label style="margin-top:8px;">OpenAI API key (optional)</label>
+      <input type="text" id="apiKey" placeholder="sk-…" autocomplete="off">
+    </details>
+
+    <div id="favWrap" class="hidden" style="margin-top:16px;">
+      <label>Saved favorites</label>
+      <div class="fav-list" id="favList"></div>
+    </div>
+  </div>
+
+  <!-- STORY -->
+  <div class="card hidden" id="story">
+    <div class="title" id="storyTitle"></div>
+    <div class="body" id="storyBody"></div>
+    <div class="takeaway" id="takeawayBox">
+      <div class="k">Tonight's little light</div>
+      <div id="takeawayText"></div>
+    </div>
+
+    <div class="player">
+      <div class="controls">
+        <button class="pbtn main" id="playBtn">▶︎ Read aloud</button>
+        <button class="pbtn" id="stopBtn">■ Stop</button>
+      </div>
+      <div class="speed">
+        <span>🐢</span><input type="range" id="rate" min="0.6" max="1.1" step="0.05" value="0.85"><span>🐇</span>
+      </div>
+      <div class="speed" style="margin-top:6px;">
+        <span>Voice</span><select id="voiceSel" style="flex:1;"></select>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn btn-ghost" id="saveBtn">♡ Save</button>
+      <button class="btn btn-ghost" id="againBtn">↻ New story</button>
+    </div>
+    <button class="btn btn-ghost" id="backBtn" style="margin-top:10px;">‹ Back</button>
+  </div>
+
+  <p class="center small">Made for bedtime. Works offline once loaded.</p>
+</div>
+
+<script>
+/* ---------- Lesson library (offline generator) ---------- */
+const LESSONS = {
+  "Honesty":      {moral:"telling the truth", virtue:"told the truth even though it was hard", reward:"felt light and free, like a weight had floated away", line:"The truth might feel scary, but it always makes our hearts lighter."},
+  "Kindness":     {moral:"being kind", virtue:"chose to help instead of walk away", reward:"saw a smile bloom that warmed the whole room", line:"A small kindness can be the brightest light in someone's day."},
+  "Courage":      {moral:"being brave", virtue:"took one deep breath and tried anyway", reward:"discovered the scary thing was smaller than the fear of it", line:"Being brave doesn't mean you're not scared — it means you try anyway."},
+  "Patience":     {moral:"waiting calmly", virtue:"waited quietly and kept a gentle heart", reward:"found that good things came right on time", line:"Good things grow slowly, like the moon filling up the sky."},
+  "Sharing":      {moral:"sharing with others", virtue:"shared the very last one", reward:"learned that joy doubles when it's split in two", line:"When we share what we have, we never end up with less love."},
+  "Forgiveness":  {moral:"forgiving a friend", virtue:"said 'it's okay, let's try again'", reward:"felt the friendship grow even stronger than before", line:"Forgiving someone sets your own heart free."},
+  "Gratitude":    {moral:"being thankful", virtue:"stopped to say thank you for small things", reward:"noticed the world was full of gifts all along", line:"A thankful heart turns what we have into enough."},
+  "Perseverance": {moral:"never giving up", virtue:"tried one more time after falling down", reward:"finally reached the top, prouder than ever", line:"Every time we get back up, we get a little bit stronger."},
+  "Generosity":   {moral:"giving to others", virtue:"gave away something they loved", reward:"felt richer inside than ever before", line:"The more love we give away, the more we seem to have."},
+  "Listening":    {moral:"listening to others", virtue:"stopped and really listened", reward:"understood a friend's heart for the first time", line:"When we truly listen, people feel truly loved."},
+  "Humility":     {moral:"staying humble", virtue:"cheered for a friend instead of bragging", reward:"made everyone feel like a winner", line:"True greatness lifts other people up."},
+  "Self-Control": {moral:"calming big feelings", virtue:"took slow breaths until the big feeling grew small", reward:"felt calm and steady, like still water", line:"We can't always choose our feelings, but we can choose what we do next."}
+};
+
+const SETTINGS = ["a soft green meadow","a sleepy little village","a forest full of fireflies","a quiet seaside cove","a warm cabin in the mountains","a garden where the flowers hummed","a meadow under a big silver moon"];
+const FRIENDS = ["a wise old owl","a gentle deer","a tiny brave mouse","a kind river otter","a sleepy bear cub","a small glowing firefly","a friendly fox"];
+
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+
+/* Build a story offline */
+function buildStory(name, age, lessonKey, custom, likes){
+  name = name || "Sweet One";
+  const L = LESSONS[lessonKey];
+  const setting = pick(SETTINGS);
+  const friend = pick(FRIENDS);
+  const likeBit = likes ? ` who loved ${likes} more than almost anything` : "";
+  let moral, virtue, reward, line, title;
+
+  if (L){
+    moral=L.moral; virtue=L.virtue; reward=L.reward; line=L.line;
+    title = `${name} and the Gift of ${lessonKey}`;
+  } else {
+    const topic = (custom||"doing the right thing").trim();
+    moral = topic; virtue = `did their very best with ${topic}`;
+    reward = "felt warm and proud all the way down to their toes";
+    line = `Tonight we learned a little more about ${topic} — and ${name} did wonderfully.`;
+    title = `${name} and the Night of ${cap(topic.split(" ").slice(0,3).join(" "))}`;
+  }
+
+  const young = age<=5;
+  const p=[];
+  p.push(`Once upon a time, in ${setting}, there lived a child named ${name}${likeBit}. As the stars blinked awake, ${name} set off on a little adventure.`);
+  p.push(`Along the way, ${name} met ${friend}. "I have a small problem," said the friend softly. It was the kind of problem where the only way through was ${moral}.`);
+  if(!young){
+    p.push(`${name} thought about it. The easy thing and the right thing were not the same thing — and that is a tricky spot for anyone to be in.`);
+  }
+  p.push(`So ${name} took a breath and ${virtue}. It wasn't the easiest choice, but it was the good one.`);
+  p.push(`And do you know what happened? ${cap(name)} ${reward}. The friend gave a happy little sigh, and even the moon seemed to glow a touch brighter.`);
+  p.push(`As the sky turned deep and velvety, ${name} curled up, warm and safe, and drifted toward dreams — already a little kinder, a little braver, a little wiser than the morning before.`);
+  if(!young){
+    p.push(`Goodnight, ${name}. Sleep well, little light.`);
+  } else {
+    p.push(`Goodnight, ${name}. 🌙`);
+  }
+  return {title, paragraphs:p, takeaway:line};
+}
+
+/* ---------- AI story (optional) ---------- */
+async function buildStoryAI(key, name, age, lessonKey, custom, likes){
+  const lesson = lessonKey || custom || "doing the right thing";
+  const prompt = `Write a gentle, calming bedtime story for a child named ${name||"a child"}, age ${age}.
+The story should teach the life lesson of "${lesson}".${likes?` The child loves ${likes}; weave that in naturally.`:""}
+Requirements: warm and soothing, age-appropriate vocabulary, about 7-10 short paragraphs, a clear positive resolution, ends with the child going peacefully to sleep.
+Return ONLY valid JSON like: {"title": "...", "paragraphs": ["...","..."], "takeaway": "one gentle sentence with the lesson"}`;
+  const res = await fetch("https://api.openai.com/v1/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+    body:JSON.stringify({model:"gpt-4o-mini", temperature:0.9,
+      messages:[{role:"system",content:"You are a beloved children's bedtime storyteller. Always reply with valid JSON only."},
+                {role:"user",content:prompt}],
+      response_format:{type:"json_object"}})
+  });
+  if(!res.ok){throw new Error("AI request failed ("+res.status+"). Check your key.");}
+  const data = await res.json();
+  const obj = JSON.parse(data.choices[0].message.content);
+  if(!obj.paragraphs) throw new Error("Unexpected AI response.");
+  return obj;
+}
+
+/* ---------- State / storage ---------- */
+const $ = id=>document.getElementById(id);
+function save(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function load(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+let current=null;
+
+/* Build lesson chips */
+let selectedLesson=null;
+const chipBox=$("lessonChips");
+Object.keys(LESSONS).forEach(k=>{
+  const c=document.createElement("div"); c.className="chip"; c.textContent=k;
+  c.onclick=()=>{
+    if(selectedLesson===k){selectedLesson=null; c.classList.remove("active"); return;}
+    selectedLesson=k; $("customLesson").value="";
+    [...chipBox.children].forEach(x=>x.classList.remove("active")); c.classList.add("active");
+  };
+  chipBox.appendChild(c);
+});
+$("customLesson").addEventListener("input",()=>{
+  if($("customLesson").value){selectedLesson=null; [...chipBox.children].forEach(x=>x.classList.remove("active"));}
+});
+
+/* Restore profile */
+$("kidName").value = load("ll_name")||"";
+$("kidLikes").value = load("ll_likes")||"";
+$("apiKey").value = load("ll_key")||"";
+if(load("ll_age")) $("kidAge").value = load("ll_age");
+
+/* ---------- Generate ---------- */
+$("goBtn").onclick = async ()=>{
+  const name=$("kidName").value.trim();
+  const age=parseInt($("kidAge").value,10);
+  const custom=$("customLesson").value.trim();
+  const likes=$("kidLikes").value.trim();
+  const key=$("apiKey").value.trim();
+  const err=$("setupErr");
+  err.classList.add("hidden");
+  if(!selectedLesson && !custom){ err.textContent="Pick a lesson or type your own."; err.classList.remove("hidden"); return;}
+
+  save("ll_name",name); save("ll_likes",likes); save("ll_age",$("kidAge").value); save("ll_key",key);
+
+  $("goBtn").textContent="✨ Dreaming up a story…"; $("goBtn").disabled=true;
+  try{
+    if(key){ current = await buildStoryAI(key,name,age,selectedLesson,custom,likes); }
+    else   { current = buildStory(name,age,selectedLesson,custom,likes); }
+    renderStory(current);
+  }catch(e){
+    // fall back to offline if AI fails
+    err.textContent = e.message+" Using the free offline story instead.";
+    err.classList.remove("hidden");
+    current = buildStory(name,age,selectedLesson,custom,likes);
+    renderStory(current);
+  }finally{
+    $("goBtn").textContent="✨ Make tonight's story"; $("goBtn").disabled=false;
+  }
+};
+
+/* ---------- Render ---------- */
+function renderStory(s){
+  stopSpeak();
+  $("storyTitle").textContent=s.title;
+  const body=$("storyBody"); body.innerHTML="";
+  s.paragraphs.forEach(t=>{const p=document.createElement("p"); p.textContent=t; body.appendChild(p);});
+  $("takeawayText").textContent=s.takeaway;
+  $("setup").classList.add("hidden"); $("story").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+$("backBtn").onclick=()=>{stopSpeak(); $("story").classList.add("hidden"); $("setup").classList.remove("hidden"); refreshFavs();};
+$("againBtn").onclick=()=>{ stopSpeak(); $("setup").classList.remove("hidden"); $("story").classList.add("hidden"); window.scrollTo(0,0); };
+
+/* ---------- Narration (free, on-device) ---------- */
+let voices=[]; let utter=null;
+function loadVoices(){
+  voices = speechSynthesis.getVoices();
+  const sel=$("voiceSel"); sel.innerHTML="";
+  const prefer = voices.filter(v=>/en(-|_)/i.test(v.lang));
+  (prefer.length?prefer:voices).forEach((v)=>{
+    const o=document.createElement("option"); o.value=voices.indexOf(v);
+    o.textContent=v.name.replace(/\(.*\)/,"").trim()+" — "+v.lang; sel.appendChild(o);
+  });
+  const saved=load("ll_voice"); if(saved!==null && voices[saved]) sel.value=saved;
+}
+if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+$("voiceSel").addEventListener("change",()=>save("ll_voice",$("voiceSel").value));
+$("rate").addEventListener("change",()=>save("ll_rate",$("rate").value));
+if(load("ll_rate")) $("rate").value=load("ll_rate");
+
+function speakAll(){
+  if(!("speechSynthesis" in window)){alert("Read-aloud isn't supported in this browser. Try Safari or Chrome.");return;}
+  stopSpeak();
+  const ps=[...$("storyBody").querySelectorAll("p")];
+  const title=$("storyTitle").textContent;
+  const queue=[title, ...ps.map(p=>p.textContent), "Tonight's little light. "+$("takeawayText").textContent];
+  let i=0;
+  const vIdx=parseInt($("voiceSel").value,10);
+  const rate=parseFloat($("rate").value);
+  function next(){
+    if(i>=queue.length){ $("playBtn").textContent="▶︎ Read aloud"; ps.forEach(p=>p.classList.remove("reading")); return; }
+    utter=new SpeechSynthesisUtterance(queue[i]);
+    if(voices[vIdx]) utter.voice=voices[vIdx];
+    utter.rate=rate; utter.pitch=1.0;
+    ps.forEach(p=>p.classList.remove("reading"));
+    if(i>=1 && i<=ps.length) ps[i-1].classList.add("reading");
+    utter.onend=()=>{ i++; next(); };
+    speechSynthesis.speak(utter);
+  }
+  next();
+  $("playBtn").textContent="⏸ Pause";
+}
+function stopSpeak(){ if("speechSynthesis" in window){speechSynthesis.cancel();}
+  $("playBtn").textContent="▶︎ Read aloud"; [...$("storyBody").querySelectorAll("p")].forEach(p=>p.classList.remove("reading")); }
+
+$("playBtn").onclick=()=>{
+  if(!("speechSynthesis" in window)) return speakAll();
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); $("playBtn").textContent="▶︎ Resume"; return; }
+  if(speechSynthesis.paused){ speechSynthesis.resume(); $("playBtn").textContent="⏸ Pause"; return; }
+  speakAll();
+};
+$("stopBtn").onclick=stopSpeak;
+
+/* ---------- Favorites ---------- */
+function getFavs(){ try{return JSON.parse(load("ll_favs")||"[]");}catch(e){return [];} }
+function setFavs(a){ save("ll_favs",JSON.stringify(a)); }
+$("saveBtn").onclick=()=>{
+  if(!current) return;
+  const favs=getFavs(); favs.unshift(current); setFavs(favs.slice(0,30));
+  $("saveBtn").textContent="♥ Saved!"; setTimeout(()=>$("saveBtn").textContent="♡ Save",1500);
+};
+function refreshFavs(){
+  const favs=getFavs(); const wrap=$("favWrap"); const list=$("favList");
+  if(!favs.length){ wrap.classList.add("hidden"); return; }
+  wrap.classList.remove("hidden"); list.innerHTML="";
+  favs.forEach((f,idx)=>{
+    const row=document.createElement("div"); row.className="fav";
+    const t=document.createElement("div"); t.className="ft"; t.textContent=f.title;
+    const btns=document.createElement("div");
+    const play=document.createElement("button"); play.className="link"; play.textContent="Open"; play.style.marginRight="12px";
+    play.onclick=()=>{current=f; renderStory(f);};
+    const del=document.createElement("button"); del.className="link"; del.textContent="Delete"; del.style.color="#ff9d9d";
+    del.onclick=()=>{const a=getFavs(); a.splice(idx,1); setFavs(a); refreshFavs();};
+    btns.appendChild(play); btns.appendChild(del);
+    row.appendChild(t); row.appendChild(btns); list.appendChild(row);
+  });
+}
+refreshFavs();
+
+/* ---------- Starfield ---------- */
+(function(){
+  const c=$("stars"), x=c.getContext("2d"); let w,h,st=[];
+  function rs(){w=c.width=innerWidth; h=c.height=innerHeight; st=[]; for(let i=0;i<70;i++)st.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.3,a:Math.random()});}
+  function dr(){x.clearRect(0,0,w,h); st.forEach(s=>{s.a+=(Math.random()-.5)*.05; s.a=Math.max(.1,Math.min(1,s.a)); x.beginPath(); x.arc(s.x,s.y,s.r,0,7); x.fillStyle="rgba(255,255,255,"+s.a+")"; x.fill();}); requestAnimationFrame(dr);}
+  rs(); dr(); addEventListener("resize",rs);
+})();
+</script>
+</body>
+</html>
